@@ -7,7 +7,7 @@
 <!-- Only this site's own files may run; no outside scripts, connections, plugins or form posts -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Wanisa Invoices &amp; Receipts</title>
+<title>Wanisa Quotations, Invoices &amp; Receipts</title>
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="stylesheet" href="css/style.css">
@@ -15,14 +15,18 @@
 <body>
 <header class="topbar">
   <img src="assets/logo.png" alt="Wanisa Renovations" class="logo" width="180" height="48">
-  <span class="app-name">Invoice &amp; receipt generator</span>
-  <button type="button" class="btn btn--ghost" id="open-settings">Company details</button>
+  <span class="app-name">Quotation, invoice &amp; receipt generator</span>
+  <span class="topbar-actions">
+    <button type="button" class="btn btn--ghost" id="open-prices">Price list</button>
+    <button type="button" class="btn btn--ghost" id="open-settings">Company details</button>
+  </span>
 </header>
 
 <main class="wrap">
   <form id="receipt-form" novalidate>
     <section class="card">
       <div class="doc-type" role="radiogroup" aria-label="Document type">
+        <label class="seg"><input type="radio" name="doc-type" value="quote" id="type-quote"><span>Quotation</span></label>
         <label class="seg"><input type="radio" name="doc-type" value="invoice" id="type-invoice" checked><span>Invoice</span></label>
         <label class="seg"><input type="radio" name="doc-type" value="receipt" id="type-receipt"><span>Receipt</span></label>
       </div>
@@ -30,7 +34,8 @@
       <div class="grid3">
         <label><span id="no-label">Invoice no.</span><input id="r-number" required></label>
         <label>Date<input id="r-date" type="date" required></label>
-        <label>Payment method
+        <label id="valid-wrap" hidden>Valid until<input id="r-valid" type="date"></label>
+        <label id="method-wrap">Payment method
           <select id="r-method">
             <option>Cash</option>
             <option>Bank transfer</option>
@@ -56,12 +61,14 @@
       <h2>Services</h2>
       <div id="items"></div>
       <button type="button" class="btn btn--outline" id="add-item">+ Add service</button>
+      <p class="hint ok" id="list-status" role="status" hidden></p>
+      <datalist id="units"></datalist>
     </section>
 
     <section class="card">
       <h2>Total</h2>
       <dl class="totals">
-        <dt class="grand">Total</dt><dd class="grand" id="t-total">RM 0.00</dd>
+        <dt class="grand" id="t-label">Total</dt><dd class="grand" id="t-total">RM 0.00</dd>
       </dl>
       <label>Notes (optional, printed on the document)<textarea id="r-notes" rows="2" placeholder="e.g. 3-month workmanship warranty on the waterproofing"></textarea></label>
     </section>
@@ -79,7 +86,7 @@
 <dialog id="settings">
   <form method="dialog" id="settings-form">
     <h2>Company details (letterhead)</h2>
-    <p class="hint">Printed at the top of every invoice and receipt. Saved on this device only.</p>
+    <p class="hint">Printed at the top of every quotation, invoice and receipt. Saved on this device only.</p>
     <div class="grid2">
       <label>Company name<input id="s-name" required></label>
       <label>SSM registration no.<input id="s-reg" placeholder="optional"></label>
@@ -88,14 +95,39 @@
       <label>Email<input id="s-email" type="email"></label>
       <label>Website<input id="s-web"></label>
       <label>Number prefix<input id="s-prefix" maxlength="8"></label>
+      <label>Next quotation number<input id="s-next-quo" type="number" min="1" step="1"></label>
       <label>Next invoice number<input id="s-next-inv" type="number" min="1" step="1"></label>
       <label>Next receipt number<input id="s-next-rcp" type="number" min="1" step="1"></label>
       <label class="span2">Payment / bank details<textarea id="s-bank" rows="2" placeholder="optional, e.g. Maybank 1234 5678 9012 (Wanisa Renovations)"></textarea></label>
       <label class="span2">Thank-you line<input id="s-thanks"></label>
+      <label>Quotation valid for (days)<input id="s-quote-days" type="number" min="1" step="1"></label>
+      <label class="span2">Quotation terms (printed on every quotation)<textarea id="s-quote-terms" rows="4" placeholder="e.g. 50% deposit to confirm the booking, balance on completion"></textarea></label>
     </div>
     <div class="actions">
       <button value="cancel" class="btn btn--ghost" formnovalidate>Cancel</button>
       <button value="save" class="btn btn--primary" id="save-settings">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="prices" class="wide">
+  <form method="dialog" id="prices-form" novalidate>
+    <h2>My price list</h2>
+    <p class="hint">The jobs and materials you quote often, with your usual price. They appear under
+      <strong>My price list</strong> in the Service list of every quotation, invoice and receipt, and
+      fill in the details, unit and price for you. Saved on this device only.</p>
+    <div id="price-rows"></div>
+    <p class="hint" id="prices-empty">No items yet. Click <strong>+ Add item</strong>, or choose
+      <strong>Other</strong> on a service line and press <strong>Save to my price list</strong>.</p>
+    <button type="button" class="btn btn--outline" id="add-price">+ Add item</button>
+    <p id="prices-msg" role="status" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn btn--ghost" id="export-prices">Export</button>
+      <button type="button" class="btn btn--ghost" id="import-prices">Import</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <span class="spacer"></span>
+      <button value="cancel" class="btn btn--ghost" formnovalidate>Cancel</button>
+      <button value="save" class="btn btn--primary">Save</button>
     </div>
   </form>
 </dialog>

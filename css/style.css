@@ -54,11 +54,6 @@ input.invalid, select.invalid { border-color: var(--error); }
 .item:first-child { padding-top: 0; }
 .item .custom { grid-column: 1 / 3; }
 .item .amount { font-weight: 700; text-align: right; padding-bottom: 10px; white-space: nowrap; }
-.item .remove {
-  width: 40px; height: 44px; border: 1.5px solid var(--dove); border-radius: 10px;
-  background: var(--white); font-size: 20px; line-height: 1; cursor: pointer; color: var(--muted);
-}
-.item .remove:hover { border-color: var(--error); color: var(--error); }
 #add-item { margin-top: 12px; }
 
 .totals {
@@ -110,3 +105,46 @@ dialog .actions { margin-top: 18px; }
 .seg input:checked + span { background: var(--charcoal); color: var(--pearl); }
 .seg input:focus-visible + span { outline: 3px solid var(--mocha); outline-offset: 2px; }
 #type-hint { margin: 0 0 12px; }
+
+/* ---------- quotations + price list ---------- */
+.topbar-actions { margin-left: auto; display: flex; gap: 8px; }
+.topbar .topbar-actions .btn { margin-left: 0; }
+.doc-type { grid-template-columns: repeat(3, 1fr); }
+
+/* service row with a Unit column; the "save to price list" button sits next to the custom name */
+.item { grid-template-columns: 2fr 2fr 64px 84px 110px 100px 40px; }
+.item .save-list { grid-column: 3 / 6; align-self: end; }
+.btn--small { min-height: 44px; padding: 0 14px; font-size: .88rem; }
+.hint.ok { color: #1F6F43; margin: 10px 0 0; }
+
+.remove {
+  width: 40px; height: 44px; border: 1.5px solid var(--dove); border-radius: 10px;
+  background: var(--white); font-size: 20px; line-height: 1; cursor: pointer; color: var(--muted);
+}
+.remove:hover { border-color: var(--error); color: var(--error); }
+
+dialog.wide { width: min(860px, calc(100vw - 24px)); }
+.price-row {
+  display: grid; gap: 10px; align-items: end;
+  grid-template-columns: 2fr 2fr 84px 110px 40px;
+  padding: 10px 0; border-bottom: 1px dashed var(--dove);
+}
+#add-price { margin-top: 12px; }
+#prices-msg { margin: 12px 0 0; text-align: left; }
+#prices .actions { align-items: center; }
+#prices .spacer { flex: 1 1 auto; }
+
+@media (max-width: 720px) {
+  .item { grid-template-columns: 1fr 1fr; }
+  .item .save-list { grid-column: 1 / -1; }
+  .price-row { grid-template-columns: 1fr 1fr; }
+  .price-row .p-name, .price-row .p-desc { grid-column: 1 / -1; }
+  .price-row .remove { justify-self: end; grid-column: 2; }
+  .doc-type { display: grid; width: 100%; }
+  .seg span { min-width: 0; padding: 10px 8px; }
+  .topbar { padding: 10px 12px; gap: 8px; }
+  .topbar .logo { height: 30px; }
+  .topbar-actions { gap: 6px; }
+  .topbar .btn { padding: 0 12px; min-height: 40px; font-size: .88rem; white-space: nowrap; }
+  #prices .spacer { display: none; }
+}
